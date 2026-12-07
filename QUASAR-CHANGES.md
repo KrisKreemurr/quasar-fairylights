@@ -22,5 +22,16 @@ itself a port of pau101's Fairy Lights. Our branch `quasar/26.3` starts from ups
   - Block codecs removed (FastenerBlock, LightBlock).
   - Jar: `QuasarFairyLights-neoforge-26.3-*.jar`; CI artifact `quasar-fairylights` holds only that jar.
 
+## Performance (2026-12-07)
+- **One build per frame:** `RenderConstants.submit` records a fastener's geometry once (`VertexRecorder`) and hands the
+  solid and glow layers their parts. Upstream ran the whole draw once per layer and discarded half, i.e. built everything twice.
+  Recorders are pooled and reset each frame.
+- **Still strings are cached:** when a connection's curve hasn't changed (prev == current catenary), the rope, garland
+  rings and tinsel strips are built once and replayed (`ConnectionRenderer`, keyed on curve, light, colour and the
+  texture sprite so a resource reload rebuilds them). Lights and pennants swing, so they're still built every frame.
+- **Per-string culling** (`ConnectionCulling`): a string is drawn only if one of the 16-block sections it passes through
+  is in vanilla's visible-section list for the frame (frustum + cave culling). Fail-open when that list is empty.
+  Previously every fastener was on the always-draw list, so strings behind walls/terrain were drawn.
+
 ## Planned (after the port)
 - Ropes baked as GPU meshes; bulbs feed Quasium coloured + round light.
