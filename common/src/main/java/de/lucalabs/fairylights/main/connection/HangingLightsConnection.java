@@ -263,6 +263,9 @@ public final class HangingLightsConnection extends HangingFeatureConnection<Ligh
     }
 
     private void removeLight(final BlockPos pos) {
+        // Quasar: only the server places/removes the light blocks; a client doing it too guessed differently at
+        // times, so the blocks flickered between both versions and the sections around kept rebuilding
+        if (this.world.isClientSide()) return;
         if (this.world.getBlockState(pos).is(Blocks.LIGHT)) {
             this.world.removeBlock(pos, false);
         }
@@ -270,7 +273,7 @@ public final class HangingLightsConnection extends HangingFeatureConnection<Ligh
 
     private void setLight(final BlockPos pos, final int level) {
         final int lv = Math.max(1, Math.min(MAX_LIGHT, level));
-        if (!this.world.isLoaded(pos)) return;
+        if (this.world.isClientSide() || !this.world.isLoaded(pos)) return;
         final BlockState state = this.world.getBlockState(pos);
         if (state.is(Blocks.LIGHT)) {
             // ours (or an older string's level 15): match the bulb
