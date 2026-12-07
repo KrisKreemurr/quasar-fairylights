@@ -25,4 +25,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: quasar-fairylights
-          path: neoforge/build/libs/
+          path: |
+            neoforge/build/libs/*.jar
+            !neoforge/build/libs/*-sources.jar
+            !neoforge/build/libs/*-javadoc.jar

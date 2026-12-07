@@ -60,3 +60,8 @@ sourceSets.configureEach {
         }
     }
 }
+
+// Quasar MC: our jar name (mod id stays fairylights)
+base {
+    archivesName = "QuasarFairyLights-neoforge-${minecraft_version}"
+}
