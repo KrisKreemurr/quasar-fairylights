@@ -33,5 +33,16 @@ itself a port of pau101's Fairy Lights. Our branch `quasar/26.3` starts from ups
   is in vanilla's visible-section list for the frame (frustum + cave culling). Fail-open when that list is empty.
   Previously every fastener was on the always-draw list, so strings behind walls/terrain were drawn.
 
-## Planned (after the port)
-- Ropes baked as GPU meshes; bulbs feed Quasium coloured + round light.
+## Coloured light (2026-12-07)
+- Bulbs and placed lamps tint the area in their own colour through Quasium's coloured/round light
+  (`quasar/QuasiumLightColors`, reflection into `io.github.kriskreemurr.quasarmc.quasium.light.LightColorHooks`;
+  without Quasium nothing happens). Client side only, nothing saved or sent.
+- Strings: each lit block gets its bulbs' colour (several bulbs in one block are mixed); cleared when the block
+  goes dark or the string is removed. Placed lamps: colour from the lamp's item, set on load, cleared on removal.
+- Colour-cycling bulbs light in their first colour (steady); candle/oil lanterns a flame colour, incandescent a warm
+  filament colour.
+- String bulbs now place light at their own light level (fairy light 10, lanterns 12, ...; was 15 for all), so
+  dense mixed strings don't wash out to white. Old level-15 light blocks are brought down when the string updates.
+
+## Planned
+- Ropes baked as GPU meshes.

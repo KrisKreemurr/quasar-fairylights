@@ -30,6 +30,8 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LightBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import de.lucalabs.fairylights.quasar.QuasiumLightColors;
 import net.minecraft.world.phys.Vec3;
 
 public final class HangingLightsConnection extends HangingFeatureConnection<Light<?>> {
@@ -39,6 +41,10 @@ public final class HangingLightsConnection extends HangingFeatureConnection<Ligh
 
     private final Set<BlockPos> litBlocks = new HashSet<>();
     private final Set<BlockPos> oldLitBlocks = new HashSet<>();
+    // Quasar: each lit block's light level (the strongest bulb in it) and, client side, its bulbs' colours
+    private final Map<BlockPos, Integer> litLevels = new HashMap<>();
+    private final Map<BlockPos, float[]> colorSums = new HashMap<>();
+    private Map<BlockPos, Integer> publishedColors = new HashMap<>();
 
     private StringType string;
     private List<ItemStack> pattern;
@@ -132,7 +138,9 @@ public final class HangingLightsConnection extends HangingFeatureConnection<Ligh
                     this.lightUpdateIndex = 0;
                     this.lightUpdateTime = this.world.getRandom().nextInt(LIGHT_UPDATE_WAIT / 2);
                 } else {
-                    this.setLight(BlockPos.containing(this.features[this.lightUpdateIndex++].getAbsolutePoint(this.fastener)));
+                    final Light<?> light = this.features[this.lightUpdateIndex++];
+                    final BlockPos pos = BlockPos.containing(light.getAbsolutePoint(this.fastener));
+                    this.setLight(pos, this.litLevels.getOrDefault(pos, light.getVariant().getLightLevel()));
                 }
             }
         }
@@ -168,7 +176,17 @@ public final class HangingLightsConnection extends HangingFeatureConnection<Ligh
         if (!this.isDynamic() && this.isOn) {
             final BlockPos pos = BlockPos.containing(light.getAbsolutePoint(this.fastener));
             this.litBlocks.add(pos);
-            this.setLight(pos);
+            // Quasar: the bulb's own light level (fairy light 10, lanterns 12...) instead of 15 for every bulb
+            final int level = this.litLevels.merge(pos, light.getVariant().getLightLevel(), Math::max);
+            this.setLight(pos, level);
+            if (this.world.isClientSide()) {
+                final int rgb = QuasiumLightColors.colorOf(light);
+                final float[] sum = this.colorSums.computeIfAbsent(pos, p -> new float[4]);
+                sum[0] += (rgb >> 16 & 0xFF) / 255.0F;
+                sum[1] += (rgb >> 8 & 0xFF) / 255.0F;
+                sum[2] += (rgb & 0xFF) / 255.0F;
+                sum[3]++;
+            }
         }
     }
 
@@ -196,6 +214,8 @@ public final class HangingLightsConnection extends HangingFeatureConnection<Ligh
         this.oldLitBlocks.clear();
         this.oldLitBlocks.addAll(this.litBlocks);
         this.litBlocks.clear();
+        this.litLevels.clear();
+        this.colorSums.clear();
     }
 
     @Override
@@ -210,12 +230,34 @@ public final class HangingLightsConnection extends HangingFeatureConnection<Ligh
             this.removeLight(oldIter.next());
             oldIter.remove();
         }
+        if (this.world.isClientSide()) this.publishColors();
+    }
+
+    /** Quasar: each lit block's colour (its bulbs mixed) to Quasium's coloured light; gone blocks are cleared. */
+    private void publishColors() {
+        final Map<BlockPos, Integer> now = new HashMap<>();
+        for (final Map.Entry<BlockPos, float[]> e : this.colorSums.entrySet()) {
+            final float[] s = e.getValue();
+            final float n = Math.max(1.0F, s[3]);
+            now.put(e.getKey(), Math.round(s[0] / n * 255.0F) << 16 | Math.round(s[1] / n * 255.0F) << 8 | Math.round(s[2] / n * 255.0F));
+        }
+        for (final BlockPos pos : this.publishedColors.keySet()) {
+            if (!now.containsKey(pos)) QuasiumLightColors.clear(this.world, pos);
+        }
+        for (final Map.Entry<BlockPos, Integer> e : now.entrySet()) {
+            if (!e.getValue().equals(this.publishedColors.get(e.getKey()))) QuasiumLightColors.set(this.world, e.getKey(), e.getValue());
+        }
+        this.publishedColors = now;
     }
 
     @Override
     public void onRemove() {
         for (final BlockPos pos : this.litBlocks) {
             this.removeLight(pos);
+        }
+        if (this.world.isClientSide()) {
+            for (final BlockPos pos : this.publishedColors.keySet()) QuasiumLightColors.clear(this.world, pos);
+            this.publishedColors = new HashMap<>();
         }
     }
 
@@ -225,9 +267,19 @@ public final class HangingLightsConnection extends HangingFeatureConnection<Ligh
         }
     }
 
-    private void setLight(final BlockPos pos) {
-        if (this.world.isLoaded(pos) && this.world.isEmptyBlock(pos) && this.world.getBrightness(LightLayer.BLOCK, pos) < MAX_LIGHT) {
-            this.world.setBlock(pos, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 15), Block.UPDATE_CLIENTS);
+    private void setLight(final BlockPos pos, final int level) {
+        final int lv = Math.max(1, Math.min(MAX_LIGHT, level));
+        if (!this.world.isLoaded(pos)) return;
+        final BlockState state = this.world.getBlockState(pos);
+        if (state.is(Blocks.LIGHT)) {
+            // ours (or an older string's level 15): match the bulb
+            if (state.getValue(LightBlock.LEVEL) != lv) {
+                this.world.setBlock(pos, state.setValue(LightBlock.LEVEL, lv), Block.UPDATE_CLIENTS);
+            }
+            return;
+        }
+        if (this.world.isEmptyBlock(pos) && this.world.getBrightness(LightLayer.BLOCK, pos) < lv) {
+            this.world.setBlock(pos, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, lv), Block.UPDATE_CLIENTS);
         }
     }
 

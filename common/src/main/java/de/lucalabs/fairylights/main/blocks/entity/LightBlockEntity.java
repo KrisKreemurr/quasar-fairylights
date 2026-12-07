@@ -38,6 +38,37 @@ public class LightBlockEntity extends BlockEntity {
     public void setItemStack(final ItemStack stack) {
         this.light = new Light<>(0, Vec3.ZERO, 0.0F, 0.0F, stack, LightVariant.get(stack).orElse(SimpleLightVariant.FAIRY_LIGHT), 0.0F);
         this.setChanged();
+        this.publishColor();
+    }
+
+    // Quasar: the lamp's colour to Quasium's coloured light (client side; nothing without Quasium)
+    private void publishColor() {
+        if (this.level != null && this.level.isClientSide()) {
+            de.lucalabs.fairylights.quasar.QuasiumLightColors.set(this.level, this.worldPosition,
+                    de.lucalabs.fairylights.quasar.QuasiumLightColors.colorOf(this.light));
+        }
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        this.publishColor();
+    }
+
+    @Override
+    public void setRemoved() {
+        if (this.level != null && this.level.isClientSide()) {
+            de.lucalabs.fairylights.quasar.QuasiumLightColors.clear(this.level, this.worldPosition);
+        }
+        super.setRemoved();
+    }
+
+    @Override
+    public void onChunkUnloaded() {
+        if (this.level != null && this.level.isClientSide()) {
+            de.lucalabs.fairylights.quasar.QuasiumLightColors.clear(this.level, this.worldPosition);
+        }
+        super.onChunkUnloaded();
     }
 
     private void setOn(final boolean on) {
