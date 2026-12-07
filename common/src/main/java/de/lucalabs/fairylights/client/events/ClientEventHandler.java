@@ -15,9 +15,8 @@ import de.lucalabs.fairylights.main.net.serverbound.InteractionConnectionMessage
 import de.lucalabs.fairylights.client.renderer.RenderConstants;
 import de.lucalabs.fairylights.main.util.Curve;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.ShapeRenderer;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.gizmos.GizmoStyle;
+import net.minecraft.gizmos.Gizmos;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -54,64 +53,40 @@ public final class ClientEventHandler {
     }
 
     /**
-     * Called by the loader after translucent level geometry has been rendered.
+     * Quasar MC: called by the loader once per frame (before the level is drawn). 26.3 has no
+     * immediate line buffer any more, so highlights are queued as vanilla gizmo lines in world space.
      */
-    public static void onLevelRender(final Vec3 cameraPos, final PoseStack matrix, final MultiBufferSource source) {
+    public static void onLevelRender() {
         if (Minecraft.getInstance().hitResult instanceof final EntityHitResult hit) {
-            onDrawEntityHighlight(hit.getEntity(), cameraPos, matrix, source);
+            onDrawEntityHighlight(hit.getEntity());
         }
     }
 
-    private static void onDrawEntityHighlight(
-            final Entity entity,
-            final Vec3 pos,
-            final PoseStack matrix,
-            final MultiBufferSource buf) {
-
+    private static void onDrawEntityHighlight(final Entity entity) {
         if (entity instanceof FenceFastenerEntity) {
-            drawFenceFastenerHighlight(
-                    (FenceFastenerEntity) entity,
-                    matrix,
-                    buf.getBuffer(RenderTypes.lines()),
-                    pos.x,
-                    pos.y,
-                    pos.z);
+            drawFenceFastenerHighlight((FenceFastenerEntity) entity);
         } else if (entity instanceof final HitConnection hit) {
             if (hit.result.intersection.featureType() == Connection.CORD_FEATURE) {
-                matrix.pushPose();
-                final Vec3 p = hit.result.connection.getFastener().getConnectionPoint();
-                matrix.translate(p.x - pos.x, p.y - pos.y, p.z - pos.z);
-                renderHighlight(hit.result.connection, matrix, buf.getBuffer(RenderTypes.lines()));
-                matrix.popPose();
+                renderHighlight(hit.result.connection, hit.result.connection.getFastener().getConnectionPoint());
             } else {
-                final AABB bb = hit.result.intersection.hitBox().move(-pos.x, -pos.y, -pos.z).inflate(0.002D);
-                renderBox(matrix, buf.getBuffer(RenderTypes.lines()), bb);
+                renderBox(hit.result.intersection.hitBox().inflate(0.002D));
             }
         }
     }
 
-    private static void drawFenceFastenerHighlight(
-            final FenceFastenerEntity fence,
-            final PoseStack matrix,
-            final VertexConsumer buf,
-            final double dx,
-            final double dy,
-            final double dz) {
-
-
+    private static void drawFenceFastenerHighlight(final FenceFastenerEntity fence) {
         final Player player = Minecraft.getInstance().player;
         // Check if the server will allow interaction
         if (player != null && (player.hasLineOfSight(fence) || player.distanceToSqr(fence) <= 9.0D)) {
-            final AABB selection = fence.getBoundingBox().move(-dx, -dy, -dz).inflate(0.002D);
-            renderBox(matrix, buf, selection);
+            renderBox(fence.getBoundingBox().inflate(0.002D));
         }
     }
 
-    private static void renderBox(final PoseStack matrix, final VertexConsumer buf, final AABB box) {
-        ShapeRenderer.renderShape(matrix, buf, Shapes.create(box), 0.0D, 0.0D, 0.0D, RenderConstants.HIGHLIGHT_COLOR, RenderConstants.HIGHLIGHT_LINE_WIDTH);
+    private static void renderBox(final AABB box) {
+        Gizmos.cuboid(box, GizmoStyle.stroke(RenderConstants.HIGHLIGHT_COLOR, RenderConstants.HIGHLIGHT_LINE_WIDTH));
     }
 
-    private static void renderHighlight(final Connection connection, final PoseStack matrix, final VertexConsumer buf) {
+    private static void renderHighlight(final Connection connection, final Vec3 origin) {
         final Curve cat = connection.getCatenary();
         if (cat == null) {
             return;
@@ -119,7 +94,7 @@ public final class ClientEventHandler {
         final Vector3f p = new Vector3f();
         final Vector3f v1 = new Vector3f();
         final Vector3f v2 = new Vector3f();
-        final LineBuilder builder = new LineBuilder(matrix, buf);
+        final LineBuilder builder = new LineBuilder(origin);
         final float r = connection.getRadius() + 0.01F;
         for (int edge = 0; edge < 4; edge++) {
             p.set(cat.getX(0), cat.getY(0), cat.getZ(0));
@@ -282,31 +257,22 @@ public final class ClientEventHandler {
     }
 
     static class LineBuilder {
-        final PoseStack matrix;
-        final VertexConsumer buf;
+        final Vec3 origin;
         Vector3f last;
 
-        LineBuilder(PoseStack matrix, VertexConsumer buf) {
-            this.matrix = matrix;
-            this.buf = buf;
-        }
-
-        private void line(final Vector3f at, final Vector3f normal) {
-            this.buf.addVertex(this.matrix.last(), at.x(), at.y(), at.z())
-                    .setColor(RenderConstants.HIGHLIGHT_COLOR)
-                    .setNormal(this.matrix.last(), normal.x(), normal.y(), normal.z())
-                    .setLineWidth(RenderConstants.HIGHLIGHT_LINE_WIDTH);
+        LineBuilder(final Vec3 origin) {
+            this.origin = origin;
         }
 
         void accept(Vector3f pos) {
             if (this.last == null) {
                 this.last = pos;
             } else {
-                Vector3f n = new Vector3f(pos);
-                n.sub(this.last);
-                n.normalize();
-                this.line(this.last, n);
-                this.line(pos, n);
+                Gizmos.line(
+                        this.origin.add(this.last.x(), this.last.y(), this.last.z()),
+                        this.origin.add(pos.x(), pos.y(), pos.z()),
+                        RenderConstants.HIGHLIGHT_COLOR,
+                        RenderConstants.HIGHLIGHT_LINE_WIDTH);
                 this.last = null;
             }
         }

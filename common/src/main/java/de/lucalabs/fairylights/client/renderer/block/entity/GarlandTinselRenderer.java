@@ -1,5 +1,6 @@
 package de.lucalabs.fairylights.client.renderer.block.entity;
 
+import de.lucalabs.fairylights.client.renderer.FLBufferSource;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -15,7 +16,6 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -44,7 +44,7 @@ public class GarlandTinselRenderer extends ConnectionRenderer<GarlandTinselConne
             final float delta,
             final PoseStack matrix,
             final int packedLight,
-            final MultiBufferSource source,
+            final FLBufferSource source,
             final int packedOverlay) {
         super.renderSegment(connection, it, delta, matrix, packedLight, source, packedOverlay);
         final int color = connection.getColor();

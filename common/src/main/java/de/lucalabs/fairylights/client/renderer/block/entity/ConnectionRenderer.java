@@ -1,5 +1,6 @@
 package de.lucalabs.fairylights.client.renderer.block.entity;
 
+import de.lucalabs.fairylights.client.renderer.FLBufferSource;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -15,7 +16,6 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.ARGB;
 import java.util.function.Function;
@@ -37,7 +37,7 @@ public abstract class ConnectionRenderer<C extends Connection> {
             final C conn,
             final float delta,
             final PoseStack matrix,
-            final MultiBufferSource source,
+            final FLBufferSource source,
             final int packedLight,
             final int packedOverlay) {
 
@@ -77,11 +77,11 @@ public abstract class ConnectionRenderer<C extends Connection> {
             final Curve catenary,
             final float delta,
             final PoseStack matrix,
-            final MultiBufferSource source,
+            final FLBufferSource source,
             final int packedLight,
             final int packedOverlay) {}
 
-    protected void renderSegment(final C connection, final Catenary.SegmentView it, final float delta, final PoseStack matrix, final int packedLight, final MultiBufferSource source, final int packedOverlay) {}
+    protected void renderSegment(final C connection, final Catenary.SegmentView it, final float delta, final PoseStack matrix, final int packedLight, final FLBufferSource source, final int packedOverlay) {}
 
     public static class WireModel extends Model<Void> {
         final ModelPart root;

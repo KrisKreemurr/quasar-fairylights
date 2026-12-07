@@ -1,5 +1,6 @@
 package de.lucalabs.fairylights.client.renderer.block.entity;
 
+import de.lucalabs.fairylights.client.renderer.FLBufferSource;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -15,7 +16,6 @@ import java.util.function.Function;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.phys.Vec3;
 
@@ -35,7 +35,7 @@ public class PennantBuntingRenderer extends ConnectionRenderer<PennantBuntingCon
             final Curve catenary,
             final float delta,
             final PoseStack matrix,
-            final MultiBufferSource source,
+            final FLBufferSource source,
             final int packedLight,
             final int packedOverlay) {
 

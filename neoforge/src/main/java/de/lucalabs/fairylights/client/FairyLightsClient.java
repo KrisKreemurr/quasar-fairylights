@@ -11,15 +11,13 @@ import de.lucalabs.fairylights.main.blocks.entity.FairyLightBlockEntities;
 import de.lucalabs.fairylights.main.entity.FairyLightEntities;
 import de.lucalabs.fairylights.platform.NeoForgeModelLoader;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
 
 /**
  * Client-side registration, mirroring the Fabric {@code FairyLightsClient}. Only loaded on the
@@ -81,10 +79,11 @@ public final class FairyLightsClient {
         event.register(StackTint.ID, StackTint.CODEC);
     }
 
+    // Quasar MC: highlights are gizmos now (no MultiBufferSource on 26.3); queue them each frame.
     @SubscribeEvent
-    public static void onRenderLevel(final RenderLevelStageEvent.AfterTranslucentFeatures event) {
-        final MultiBufferSource.BufferSource source = Minecraft.getInstance().renderBuffers().bufferSource();
-        ClientEventHandler.onLevelRender(event.getLevelRenderState().cameraRenderState.pos, event.getPoseStack(), source);
-        source.endBatch(RenderTypes.lines());
+    public static void onRenderFrame(final RenderFrameEvent.Pre event) {
+        if (Minecraft.getInstance().level != null) {
+            ClientEventHandler.onLevelRender();
+        }
     }
 }

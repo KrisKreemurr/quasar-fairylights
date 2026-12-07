@@ -1,5 +1,6 @@
 package de.lucalabs.fairylights.client.renderer.block.entity;
 
+import de.lucalabs.fairylights.client.renderer.FLBufferSource;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -15,7 +16,6 @@ import de.lucalabs.fairylights.main.util.Tags;
 import java.util.function.Function;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.Direction;
 import net.minecraft.util.ARGB;
@@ -42,7 +42,7 @@ public class FastenerRenderer {
             final Fastener<?> fastener,
             final float delta,
             final PoseStack matrix,
-            final MultiBufferSource source,
+            final FLBufferSource source,
             final int packedLight,
             final int packedOverlay) {
 
@@ -60,7 +60,7 @@ public class FastenerRenderer {
     private boolean renderBow(
             Fastener<?> fastener,
             PoseStack matrix,
-            MultiBufferSource source,
+            FLBufferSource source,
             int packedLight,
             int packedOverlay) {
 
@@ -120,7 +120,7 @@ public class FastenerRenderer {
         matrix.popPose();
     }
 
-    private void renderConnection(final float delta, final PoseStack matrix, final MultiBufferSource source, final int packedLight, final int packedOverlay, final Connection conn) {
+    private void renderConnection(final float delta, final PoseStack matrix, final FLBufferSource source, final int packedLight, final int packedOverlay, final Connection conn) {
         if (conn instanceof HangingLightsConnection) {
             this.hangingLights.render((HangingLightsConnection) conn, delta, matrix, source, packedLight, packedOverlay);
         } else if (conn instanceof PennantBuntingConnection) {

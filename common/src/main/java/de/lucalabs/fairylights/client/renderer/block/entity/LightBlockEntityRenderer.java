@@ -1,5 +1,6 @@
 package de.lucalabs.fairylights.client.renderer.block.entity;
 
+import de.lucalabs.fairylights.client.renderer.FLBufferSource;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import de.lucalabs.fairylights.main.blocks.LightBlock;
@@ -8,7 +9,6 @@ import de.lucalabs.fairylights.main.feature.light.Light;
 import de.lucalabs.fairylights.main.feature.light.LightBehavior;
 import de.lucalabs.fairylights.client.model.light.LightModel;
 import de.lucalabs.fairylights.client.renderer.RenderConstants;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -55,7 +55,7 @@ public class LightBlockEntityRenderer implements BlockEntityRenderer<LightBlockE
     private <T extends LightBehavior> void render(
             final State entity,
             final PoseStack matrix,
-            final MultiBufferSource source,
+            final FLBufferSource source,
             final Light<T> light) {
 
         final LightModel<T> model = this.lights.getModel(light, -1);

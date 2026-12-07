@@ -1,5 +1,6 @@
 package de.lucalabs.fairylights.client.renderer.block.entity;
 
+import de.lucalabs.fairylights.client.renderer.FLBufferSource;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import de.lucalabs.fairylights.main.connection.HangingLightsConnection;
@@ -11,7 +12,6 @@ import java.util.function.Function;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.phys.Vec3;
 
 public class HangingLightsRenderer extends ConnectionRenderer<HangingLightsConnection> {
@@ -32,7 +32,7 @@ public class HangingLightsRenderer extends ConnectionRenderer<HangingLightsConne
             final HangingLightsConnection conn,
             final float delta,
             final PoseStack matrix,
-            final MultiBufferSource source,
+            final FLBufferSource source,
             final int packedLight,
             final int packedOverlay) {
 
