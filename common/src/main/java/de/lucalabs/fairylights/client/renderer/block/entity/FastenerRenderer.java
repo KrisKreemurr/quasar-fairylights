@@ -112,7 +112,7 @@ public class FastenerRenderer {
 
     private void bow(PoseStack matrix, Direction dir, float offset, VertexConsumer buf, int packedLight, int packedOverlay) {
         matrix.pushPose();
-        matrix.mulPose(Axis.YP.rotationDegrees(180.0F - dir.toYRot()));
+        matrix.rotate(Axis.YP.rotationDegrees(180.0F - dir.toYRot()));
         if (offset != 0.0F) {
             matrix.translate(0.0D, 0.0D, offset);
         }

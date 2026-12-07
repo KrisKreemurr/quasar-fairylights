@@ -66,9 +66,9 @@ public class PennantBuntingRenderer extends ConnectionRenderer<PennantBuntingCon
                 final Vec3 pos = currPennant.getPoint(delta);
                 matrix.pushPose();
                 matrix.translate(pos.x, pos.y, pos.z);
-                matrix.mulPose(Axis.YP.rotation(-currPennant.getYaw(delta)));
-                matrix.mulPose(Axis.ZP.rotation(currPennant.getPitch(delta)));
-                matrix.mulPose(Axis.XP.rotation(currPennant.getRoll(delta)));
+                matrix.rotate(Axis.YP.rotation(-currPennant.getYaw(delta)));
+                matrix.rotate(Axis.ZP.rotation(currPennant.getPitch(delta)));
+                matrix.rotate(Axis.XP.rotation(currPennant.getRoll(delta)));
                 matrix.pushPose();
                 FastenerRenderer.renderBakedModel(model, matrix, buf, r, g, b, packedLight, packedOverlay);
                 matrix.popPose();

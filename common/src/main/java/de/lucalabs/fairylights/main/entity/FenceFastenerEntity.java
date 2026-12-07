@@ -189,7 +189,7 @@ public final class FenceFastenerEntity extends HangingEntity {
         final ItemStack stack = player.getItemInHand(hand);
         if (stack.getItem() instanceof ConnectionItem) {
             if (this.level().isClientSide()) {
-                player.swing(hand);
+                player.swing(hand, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
             } else {
                 this.getFastener().ifPresent(fastener -> ((ConnectionItem) stack.getItem()).connect(stack, player, this.level(), fastener));
             }

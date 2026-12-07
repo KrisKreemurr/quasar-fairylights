@@ -57,8 +57,8 @@ public abstract class ConnectionRenderer<C extends Connection> {
             while (it.next()) {
                 matrix.pushPose();
                 matrix.translate(it.getX(0.0F), it.getY(0.0F),  it.getZ(0.0F));
-                matrix.mulPose(Axis.YP.rotation(MathHelper.PI / 2.0F - it.getYaw()));
-                matrix.mulPose(Axis.XP.rotation(-it.getPitch()));
+                matrix.rotate(Axis.YP.rotation(MathHelper.PI / 2.0F - it.getYaw()));
+                matrix.rotate(Axis.XP.rotation(-it.getPitch()));
                 matrix.scale(1.0F + this.wireInflate, 1.0F, it.getLength() * 16.0F);
                 this.model.renderToBuffer(matrix, buf, packedLight, packedOverlay, r, g, b, 1.0F);
                 matrix.popPose();

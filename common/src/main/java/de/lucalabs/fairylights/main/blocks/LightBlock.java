@@ -43,8 +43,6 @@ import java.util.Collections;
 import java.util.List;
 
 public class LightBlock extends FaceAttachedHorizontalDirectionalBlock implements EntityBlock {
-    public static final MapCodec<LightBlock> CODEC = MapCodec.unit(() -> {
-        throw new UnsupportedOperationException("LightBlock requires a light variant");
     });
 
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
@@ -219,11 +217,6 @@ public class LightBlock extends FaceAttachedHorizontalDirectionalBlock implement
         final ItemStack stack = new ItemStack(this);
         DyeableItem.setColor(stack, DyeColor.YELLOW);
         return stack;
-    }
-
-    @Override
-    protected MapCodec<LightBlock> codec() {
-        return CODEC;
     }
 
     @Override

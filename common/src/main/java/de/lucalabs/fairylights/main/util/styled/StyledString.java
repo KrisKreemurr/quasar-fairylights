@@ -616,7 +616,7 @@ public final class StyledString implements Comparable<StyledString>, CharSequenc
                 final char ch = Character.toLowerCase(chr);
                 final int colorIndex = "0123456789abcdef".indexOf(ch);
                 if (colorIndex != -1) {
-                    final ChatFormatting color = ChatFormatting.getById(colorIndex);
+                    final ChatFormatting color = QuasarFormatting.byId(colorIndex);
                     if (color != null) {
                         style = style.withColor(color);
                     }
@@ -645,7 +645,7 @@ public final class StyledString implements Comparable<StyledString>, CharSequenc
     }
 
     public static int getColor(final ChatFormatting color) {
-        final Integer rgb = color.getColor();
+        final Integer rgb = QuasarFormatting.rgb(color);
         Preconditions.checkNotNull(rgb, "Must be a color");
         return rgb;
     }

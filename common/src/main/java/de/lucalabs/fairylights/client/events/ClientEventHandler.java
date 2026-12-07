@@ -282,7 +282,7 @@ public final class ClientEventHandler {
         final ClientEventHandler.HitResult result;
 
         HitConnection(final Level world, final ClientEventHandler.HitResult result) {
-            super(EntityType.ITEM, world);
+            super(net.minecraft.world.entity.EntityTypes.ITEM, world);
             this.setId(-1);
             this.result = result;
             this.setPos(result.intersection.result());

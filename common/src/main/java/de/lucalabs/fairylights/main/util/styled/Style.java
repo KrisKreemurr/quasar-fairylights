@@ -37,7 +37,7 @@ public final class Style implements Comparable<Style> {
     }
 
     public ChatFormatting getColor() {
-        return ChatFormatting.getById(this.value & COLOR_MASK);
+        return QuasarFormatting.byId(this.value & COLOR_MASK);
     }
 
     public boolean isObfuscated() {
@@ -65,10 +65,10 @@ public final class Style implements Comparable<Style> {
     }
 
     public Style withColor(final ChatFormatting color) {
-        if (!color.isColor()) {
-            throw new IllegalArgumentException("Invalid color formatting: " + color.getName());
+        if (!QuasarFormatting.isColor(color)) {
+            throw new IllegalArgumentException("Invalid color formatting: " + QuasarFormatting.name(color));
         }
-        return new Style(color.getId() | this.value & FANCY_MASK);
+        return new Style(QuasarFormatting.id(color) | this.value & FANCY_MASK);
     }
 
     public Style withBold(final boolean isBold) {
@@ -92,7 +92,7 @@ public final class Style implements Comparable<Style> {
     }
 
     public Style withStyling(final ChatFormatting formatting, final boolean state) {
-        if (formatting.isColor()) {
+        if (QuasarFormatting.isColor(formatting)) {
             return this.withColor(formatting);
         }
 
@@ -102,7 +102,7 @@ public final class Style implements Comparable<Style> {
             case UNDERLINE -> this.withUnderline(state);
             case ITALIC -> this.withItalic(state);
             case OBFUSCATED -> this.withObfuscated(state);
-            default -> throw new IllegalArgumentException("Invalid fancy formatting: " + formatting.getName());
+            default -> throw new IllegalArgumentException("Invalid fancy formatting: " + QuasarFormatting.name(formatting));
         };
     }
 
@@ -125,10 +125,10 @@ public final class Style implements Comparable<Style> {
     }
 
     private static int pack(final ChatFormatting color, final boolean isBold, final boolean isStrikethrough, final boolean isUnderline, final boolean isItalic, final boolean isObfuscated) {
-        if (!color.isColor()) {
-            throw new IllegalArgumentException("Invalid color formatting: " + color.getName());
+        if (!QuasarFormatting.isColor(color)) {
+            throw new IllegalArgumentException("Invalid color formatting: " + QuasarFormatting.name(color));
         }
-        int value = color.getId();
+        int value = QuasarFormatting.id(color);
         if (isObfuscated) value |= OBFUSCATED_MASK;
         if (isBold) value |= BOLD_MASK;
         if (isStrikethrough) value |= STRIKETHROUGH_MASK;

@@ -23,6 +23,11 @@ public final class DiscardingVertexConsumer implements VertexConsumer {
     }
 
     @Override
+    public VertexConsumer setUv3(final float u, final float v) {
+        return this;
+    }
+
+    @Override
     public VertexConsumer setUv(final float u, final float v) {
         return this;
     }

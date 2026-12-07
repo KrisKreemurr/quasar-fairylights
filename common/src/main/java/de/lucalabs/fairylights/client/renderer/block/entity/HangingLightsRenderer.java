@@ -47,13 +47,13 @@ public class HangingLightsRenderer extends ConnectionRenderer<HangingLightsConne
             final Vec3 pos = light.getPoint(delta);
             matrix.pushPose();
             matrix.translate(pos.x, pos.y, pos.z);
-            matrix.mulPose(Axis.YP.rotation(-light.getYaw(delta)));
+            matrix.rotate(Axis.YP.rotation(-light.getYaw(delta)));
             if (light.parallelsCord()) {
-                matrix.mulPose(Axis.ZP.rotation(light.getPitch(delta)));
+                matrix.rotate(Axis.ZP.rotation(light.getPitch(delta)));
             }
-            matrix.mulPose(Axis.XP.rotation(light.getRoll(delta)));
+            matrix.rotate(Axis.XP.rotation(light.getRoll(delta)));
             if (light.getVariant() != SimpleLightVariant.FAIRY_LIGHT) { // FIXME
-                matrix.mulPose(Axis.YP.rotation(MathHelper.mod(MathHelper.hash(i) * MathHelper.DEG_TO_RAD, MathHelper.TAU) + MathHelper.PI / 4.0F));
+                matrix.rotate(Axis.YP.rotation(MathHelper.mod(MathHelper.hash(i) * MathHelper.DEG_TO_RAD, MathHelper.TAU) + MathHelper.PI / 4.0F));
             }
             matrix.translate(0.0D, -light.getDescent(), 0.0D);
             this.lights.render(matrix, data, light, i, delta, packedLight, packedOverlay);
