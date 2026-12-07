@@ -43,8 +43,6 @@ import java.util.Collections;
 import java.util.List;
 
 public class LightBlock extends FaceAttachedHorizontalDirectionalBlock implements EntityBlock {
-    });
-
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
     private static final VoxelShape MIN_ANCHOR_SHAPE
