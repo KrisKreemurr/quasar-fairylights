@@ -41,7 +41,7 @@ itself a port of pau101's Fairy Lights. Our branch `quasar/26.3` starts from ups
   goes dark or the string is removed. Placed lamps: colour from the lamp's item, set on load, cleared on removal.
 - Colour-cycling bulbs light in their first colour (steady); candle/oil lanterns a flame colour, incandescent a warm
   filament colour.
-- String bulbs now place light at their own light level (fairy light 10, lanterns 12, ...; was 15 for all), so
+- String bulbs place light at 14 (15 for the kinds that are 15 anyway; was 15 for all; briefly their own levels, too dim), so
   dense mixed strings don't wash out to white. Old level-15 light blocks are brought down when the string updates.
 
 ## Planned

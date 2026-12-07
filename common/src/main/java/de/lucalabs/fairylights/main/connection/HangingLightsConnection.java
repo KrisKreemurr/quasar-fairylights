@@ -36,6 +36,7 @@ import net.minecraft.world.phys.Vec3;
 
 public final class HangingLightsConnection extends HangingFeatureConnection<Light<?>> {
     private static final int MAX_LIGHT = 15;
+    private static final int STRING_LIGHT = 14;
     private static final int LIGHT_UPDATE_WAIT = 400;
     private static final int LIGHT_UPDATE_RATE = 10;
 
@@ -140,7 +141,7 @@ public final class HangingLightsConnection extends HangingFeatureConnection<Ligh
                 } else {
                     final Light<?> light = this.features[this.lightUpdateIndex++];
                     final BlockPos pos = BlockPos.containing(light.getAbsolutePoint(this.fastener));
-                    this.setLight(pos, this.litLevels.getOrDefault(pos, light.getVariant().getLightLevel()));
+                    this.setLight(pos, this.litLevels.getOrDefault(pos, Math.max(STRING_LIGHT, light.getVariant().getLightLevel())));
                 }
             }
         }
@@ -176,8 +177,8 @@ public final class HangingLightsConnection extends HangingFeatureConnection<Ligh
         if (!this.isDynamic() && this.isOn) {
             final BlockPos pos = BlockPos.containing(light.getAbsolutePoint(this.fastener));
             this.litBlocks.add(pos);
-            // Quasar: the bulb's own light level (fairy light 10, lanterns 12...) instead of 15 for every bulb
-            final int level = this.litLevels.merge(pos, light.getVariant().getLightLevel(), Math::max);
+            // Quasar: string bulbs light at 14 (15 for the brightest kinds), a step under full so colours keep
+            final int level = this.litLevels.merge(pos, Math.max(STRING_LIGHT, light.getVariant().getLightLevel()), Math::max);
             this.setLight(pos, level);
             if (this.world.isClientSide()) {
                 final int rgb = QuasiumLightColors.colorOf(light);

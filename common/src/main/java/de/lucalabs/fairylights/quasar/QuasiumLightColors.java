@@ -42,8 +42,10 @@ public final class QuasiumLightColors {
                 MethodHandles.Lookup l = MethodHandles.publicLookup();
                 set = l.findStatic(c, "set", MethodType.methodType(void.class, String.class, long.class, int.class));
                 clear = l.findStatic(c, "clear", MethodType.methodType(void.class, String.class, long.class));
+                de.lucalabs.fairylights.Constants.LOG.info("Quasar: fairy light colours go to Quasium's coloured light");
             } catch (Throwable t) {
                 set = clear = null;
+                de.lucalabs.fairylights.Constants.LOG.info("Quasar: Quasium's coloured light not found, fairy lights stay uncoloured ({})", t.toString());
             }
         }
         return set != null;
@@ -55,6 +57,7 @@ public final class QuasiumLightColors {
             set.invokeExact(level.dimension().toString(), pos.asLong(), rgb);
         } catch (Throwable t) {
             set = null;
+            de.lucalabs.fairylights.Constants.LOG.warn("Quasar: sending a fairy light colour to Quasium failed, colours off", t);
         }
     }
 
@@ -64,6 +67,7 @@ public final class QuasiumLightColors {
             clear.invokeExact(level.dimension().toString(), pos.asLong());
         } catch (Throwable t) {
             set = null;
+            de.lucalabs.fairylights.Constants.LOG.warn("Quasar: clearing a fairy light colour in Quasium failed, colours off", t);
         }
     }
 
