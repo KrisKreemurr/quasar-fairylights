@@ -86,6 +86,11 @@ public class PennantBuntingRenderer extends ConnectionRenderer<PennantBuntingCon
     }
 
 
+    @Override
+    protected boolean hookIsStatic() {
+        return false; // pennants swing
+    }
+
     public static LayerDefinition wireLayer() {
         return WireModel.createLayer(0, 17, 1);
     }

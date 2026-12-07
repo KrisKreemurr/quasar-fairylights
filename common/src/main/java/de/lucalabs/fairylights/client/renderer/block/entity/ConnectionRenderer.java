@@ -6,6 +6,8 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import de.lucalabs.fairylights.main.connection.Connection;
 import de.lucalabs.fairylights.client.renderer.RenderConstants;
+import de.lucalabs.fairylights.client.renderer.DiscardingVertexConsumer;
+import de.lucalabs.fairylights.client.renderer.VertexRecorder;
 import de.lucalabs.fairylights.main.util.Catenary;
 import de.lucalabs.fairylights.main.util.Curve;
 import de.lucalabs.fairylights.main.util.MathHelper;
@@ -45,7 +47,56 @@ public abstract class ConnectionRenderer<C extends Connection> {
         final Curve prevCat = conn.getPrevCatenary();
 
         if (currCat != null && prevCat != null) {
+            // Quasar MC: a string that isn't moving is built once and replayed (rope, rings, tinsel);
+            // only animated parts (lights, pennants) are built every frame.
+            if (currCat == prevCat) {
+                final int key = 31 * (31 * packedLight + packedOverlay) + this.staticKey(conn);
+                final Object texture = RenderConstants.textureKey();
+                Cached cached = this.cache.get(conn);
+                if (cached == null || cached.curve != currCat || cached.key != key || cached.texture != texture) {
+                    final VertexRecorder rec = new VertexRecorder();
+                    this.renderStatic(conn, currCat, delta, new PoseStack(), type -> type == RenderConstants.SOLID ? rec : DiscardingVertexConsumer.INSTANCE, packedLight, packedOverlay);
+                    cached = new Cached(currCat, key, texture, rec.trim());
+                    this.cache.put(conn, cached);
+                }
+                cached.mesh.replay(matrix.last(), source.getBuffer(RenderConstants.SOLID));
+                if (!this.hookIsStatic()) {
+                    this.render(conn, currCat, delta, matrix, source, packedLight, packedOverlay);
+                }
+                return;
+            }
             final Curve cat = prevCat.lerp(currCat, delta);
+            this.renderStatic(conn, cat, delta, matrix, source, packedLight, packedOverlay);
+            if (!this.hookIsStatic()) {
+                this.render(conn, cat, delta, matrix, source, packedLight, packedOverlay);
+            }
+        }
+    }
+
+    private final java.util.Map<Connection, Cached> cache = new java.util.WeakHashMap<>();
+
+    private record Cached(Curve curve, int key, Object texture, VertexRecorder mesh) {
+    }
+
+    /** Extra data the static mesh depends on (besides the curve, light and texture). */
+    protected int staticKey(final C conn) {
+        return this.getWireColor(conn);
+    }
+
+    /** Whether {@link #render(Connection, Curve, float, PoseStack, FLBufferSource, int, int)} draws only unmoving, solid geometry. */
+    protected boolean hookIsStatic() {
+        return true;
+    }
+
+    private void renderStatic(
+            final C conn,
+            final Curve cat,
+            final float delta,
+            final PoseStack matrix,
+            final FLBufferSource source,
+            final int packedLight,
+            final int packedOverlay) {
+        {
             final Curve.SegmentIterator it = cat.iterator();
             final VertexConsumer buf = RenderConstants.solid(source);
 
@@ -64,7 +115,9 @@ public abstract class ConnectionRenderer<C extends Connection> {
                 matrix.popPose();
                 this.renderSegment(conn, it, delta, matrix, packedLight, source, packedOverlay);
             }
-            this.render(conn, cat, delta, matrix, source, packedLight, packedOverlay);
+            if (this.hookIsStatic()) {
+                this.render(conn, cat, delta, matrix, source, packedLight, packedOverlay);
+            }
         }
     }
 

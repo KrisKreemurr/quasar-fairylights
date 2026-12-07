@@ -13,6 +13,7 @@ import de.lucalabs.fairylights.main.fastener.Fastener;
 import de.lucalabs.fairylights.main.fastener.FastenerType;
 import de.lucalabs.fairylights.main.net.serverbound.InteractionConnectionMessage;
 import de.lucalabs.fairylights.client.renderer.RenderConstants;
+import de.lucalabs.fairylights.client.renderer.ConnectionCulling;
 import de.lucalabs.fairylights.main.util.Curve;
 import net.minecraft.client.Minecraft;
 import net.minecraft.gizmos.GizmoStyle;
@@ -57,6 +58,8 @@ public final class ClientEventHandler {
      * immediate line buffer any more, so highlights are queued as vanilla gizmo lines in world space.
      */
     public static void onLevelRender() {
+        RenderConstants.newFrame();
+        ConnectionCulling.newFrame();
         if (Minecraft.getInstance().hitResult instanceof final EntityHitResult hit) {
             onDrawEntityHighlight(hit.getEntity());
         }

@@ -70,13 +70,42 @@ public class RenderConstants {
         return Minecraft.getInstance().getAtlasManager().get(TEXTURE).wrap(source.getBuffer(type));
     }
 
-    public static void submit(final SubmitNodeCollector collector, final PoseStack matrix, final BiConsumer<PoseStack, FLBufferSource> draw) {
-        for (final RenderType layer : LAYERS) {
-            collector.submitCustomGeometry(matrix, layer, (pose, consumer) -> {
-                final PoseStack local = new PoseStack();
-                local.last().set(pose);
-                draw.accept(local, type -> type == layer ? consumer : DiscardingVertexConsumer.INSTANCE);
-            });
+    // Quasar MC: recorders reused frame to frame (a frame's submits are drawn before the next frame starts).
+    private static final java.util.ArrayList<VertexRecorder> POOL = new java.util.ArrayList<>();
+    private static int poolUsed;
+
+    /** Called once per frame before the level is drawn. */
+    public static void newFrame() {
+        poolUsed = 0;
+    }
+
+    private static VertexRecorder recorder() {
+        if (poolUsed == POOL.size()) {
+            POOL.add(new VertexRecorder());
         }
+        final VertexRecorder r = POOL.get(poolUsed++);
+        r.clear();
+        return r;
+    }
+
+    /**
+     * Quasar MC: builds the geometry once and hands each layer its part. Upstream ran {@code draw} once
+     * per layer and threw the other layer's vertices away, so every fastener was built twice per frame.
+     */
+    public static void submit(final SubmitNodeCollector collector, final PoseStack matrix, final BiConsumer<PoseStack, FLBufferSource> draw) {
+        final VertexRecorder solid = recorder();
+        final VertexRecorder translucent = recorder();
+        draw.accept(new PoseStack(), type -> type == SOLID ? solid : type == TRANSLUCENT ? translucent : DiscardingVertexConsumer.INSTANCE);
+        if (!solid.isEmpty()) {
+            collector.submitCustomGeometry(matrix, SOLID, (pose, consumer) -> solid.replay(pose, consumer));
+        }
+        if (!translucent.isEmpty()) {
+            collector.submitCustomGeometry(matrix, TRANSLUCENT, (pose, consumer) -> translucent.replay(pose, consumer));
+        }
+    }
+
+    /** The sprite the string textures live in; changes identity on resource reload. */
+    public static Object textureKey() {
+        return Minecraft.getInstance().getAtlasManager().get(TEXTURE);
     }
 }

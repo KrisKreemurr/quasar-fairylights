@@ -1,6 +1,7 @@
 package de.lucalabs.fairylights.client.renderer.block.entity;
 
 import de.lucalabs.fairylights.client.renderer.FLBufferSource;
+import de.lucalabs.fairylights.client.renderer.ConnectionCulling;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -48,7 +49,7 @@ public class FastenerRenderer {
 
         boolean renderBow = true;
         for (final Connection conn : fastener.getAllConnections()) {
-            if (conn.getFastener() == fastener) {
+            if (conn.getFastener() == fastener && ConnectionCulling.isVisible(conn)) { // Quasar MC: per-string culling
                 this.renderConnection(delta, matrix, source, packedLight, packedOverlay, conn);
             }
             if (renderBow && conn instanceof GarlandVineConnection && this.renderBow(fastener, matrix, source, packedLight, packedOverlay)) {

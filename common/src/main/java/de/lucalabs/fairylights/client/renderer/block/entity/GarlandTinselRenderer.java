@@ -78,6 +78,11 @@ public class GarlandTinselRenderer extends ConnectionRenderer<GarlandTinselConne
         matrix.popPose();
     }
 
+    @Override
+    protected int staticKey(final GarlandTinselConnection conn) {
+        return 31 * super.staticKey(conn) + conn.getColor();
+    }
+
     public static LayerDefinition wireLayer() {
         return WireModel.createLayer(62, 0, 1);
     }
