@@ -85,7 +85,11 @@ public final class GenericRecipe extends CustomRecipe {
 
     @Override
     public boolean isSpecial() {
-        return this.data().output().isEmpty();
+        // Quasar MC 26.3: the RecipeManager asks this while datapacks load, before item components are
+        // bound, and building the recipe data creates ItemStacks ("Components not bound yet"), which
+        // stopped every world from loading. Lazily-built recipes count as special (custom crafting,
+        // kept out of the recipe book) instead of being built that early.
+        return this.data == null || this.data.output().isEmpty();
     }
 
     @Override
