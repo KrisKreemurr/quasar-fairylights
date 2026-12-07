@@ -4,7 +4,9 @@ plugins {
 }
 
 neoForge {
-    neoFormVersion = neo_form_version
+    // Quasar MC: compile common against the same NeoForge build as the loader module
+    // (avoids pinning a separate NeoForm version for 26.3).
+    version = neoforge_version
     // Automatically enable AccessTransformers if the file exists
     def at = file('src/main/resources/META-INF/accesstransformer.cfg')
     if (at.exists()) {

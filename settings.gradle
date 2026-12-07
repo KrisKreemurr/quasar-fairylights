@@ -23,5 +23,5 @@ plugins {
 // This should match the folder name of the project, or else IDEA may complain (see https://youtrack.jetbrains.com/issue/IDEA-317606)
 rootProject.name = 'Fairy Lights'
 include('common')
-include('fabric')
+// Quasar MC: NeoForge only (the pack is NeoForge 26.3); the fabric module is kept in the tree but not built.
 include('neoforge')
