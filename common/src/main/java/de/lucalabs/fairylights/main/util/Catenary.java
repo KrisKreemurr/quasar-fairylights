@@ -189,7 +189,7 @@ public final class Catenary implements Curve {
     }
 
     private static float lengthFunc(final CubicBezier bezier, final double length) {
-        return bezier.eval(Mth.clamp((float) length / Connection.MAX_LENGTH, 0, 1)) * Connection.MAX_LENGTH;
+        return bezier.eval(Math.clamp((float) length / Connection.MAX_LENGTH, 0, 1)) * Connection.MAX_LENGTH;
     }
 
     public static Catenary from(final Vec3 dir, final float verticalYaw, final float ropeLength) {

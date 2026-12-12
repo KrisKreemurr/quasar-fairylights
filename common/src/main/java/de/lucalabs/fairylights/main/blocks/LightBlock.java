@@ -85,8 +85,8 @@ public class LightBlock extends FaceAttachedHorizontalDirectionalBlock implement
     }
 
     private static VoxelShape clampBox(double x0, double y0, double z0, double x1, double y1, double z1) {
-        return Shapes.box(Mth.clamp(x0, 0.0D, 1.0D), Mth.clamp(y0, 0.0D, 1.0D), Mth.clamp(z0, 0.0D, 1.0D),
-                Mth.clamp(x1, 0.0D, 1.0D), Mth.clamp(y1, 0.0D, 1.0D), Mth.clamp(z1, 0.0D, 1.0D));
+        return Shapes.box(Math.clamp(x0, 0.0D, 1.0D), Math.clamp(y0, 0.0D, 1.0D), Math.clamp(z0, 0.0D, 1.0D),
+                Math.clamp(x1, 0.0D, 1.0D), Math.clamp(y1, 0.0D, 1.0D), Math.clamp(z1, 0.0D, 1.0D));
     }
 
     public LightVariant<?> getVariant() {

@@ -31,7 +31,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.phys.AABB;
 
 public final class FenceFastenerEntity extends HangingEntity {
@@ -128,8 +127,9 @@ public final class FenceFastenerEntity extends HangingEntity {
 
     @Override
     public void playPlacementSound() {
-        final SoundType sound = FairyLightBlocks.FASTENER.defaultBlockState().getSoundType();
-        this.playSound(sound.getPlaceSound(), (sound.getVolume() + 1) / 2, sound.getPitch() * 0.8F);
+        // 26.4: block sounds are data-driven sound sets
+        final net.minecraft.world.level.block.sounds.BlockSoundSet sound = FairyLightBlocks.FASTENER.defaultBlockState().getSounds(this.level());
+        sound.placeSound().ifPresent(place -> this.playSound(place.value(), (sound.volume() + 1) / 2, sound.pitch() * 0.8F));
     }
 
     @Override

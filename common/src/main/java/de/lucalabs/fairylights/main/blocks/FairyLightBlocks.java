@@ -11,7 +11,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
@@ -23,7 +23,7 @@ public final class FairyLightBlocks {
                             .mapColor(MapColor.METAL)
                             .forceSolidOn()
                             .strength(3.5F)
-                            .sound(SoundType.LANTERN)));
+                            .sound(BlockSoundSets.LANTERN)));
 
     public static final LightBlock FAIRY_LIGHT = register("fairy_light", createLight(SimpleLightVariant.FAIRY_LIGHT));
     public static final LightBlock PAPER_LANTERN = register("paper_lantern", createLight(SimpleLightVariant.PAPER_LANTERN));
@@ -53,7 +53,7 @@ public final class FairyLightBlocks {
                         .mapColor(MapColor.METAL)
                         .forceSolidOn()
                         .strength(3.5F)
-                        .sound(SoundType.LANTERN)
+                        .sound(BlockSoundSets.LANTERN)
                         .lightLevel(state -> state.getValue(LightBlock.LIT) ? variant.getLightLevel() : 0).noCollision(), variant);
     }
 

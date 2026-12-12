@@ -10,7 +10,6 @@ import de.lucalabs.fairylights.main.items.HangingLightsConnectionItem;
 import de.lucalabs.fairylights.main.string.StringTypes;
 import de.lucalabs.fairylights.main.util.StackData;
 import net.minecraft.client.color.item.ItemTintSource;
-import net.minecraft.client.color.item.ItemTintSources;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -31,8 +30,8 @@ public record StackTint(Kind kind, int index) implements ItemTintSource {
             Codec.INT.optionalFieldOf("index", 0).forGetter(StackTint::index)
     ).apply(instance, StackTint::new));
 
+    /** 26.4: registered through RegisterEvent on ClientRegistries.ITEM_TINT_SOURCE_TYPE (see FairyLightsClient) */
     public static void register() {
-        ItemTintSources.ID_MAPPER.put(ID, CODEC);
     }
 
     @Override

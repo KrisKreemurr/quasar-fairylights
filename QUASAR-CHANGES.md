@@ -10,6 +10,12 @@ itself a port of pau101's Fairy Lights. Our branch `quasar/26.3` starts from ups
 - Display name "Fairy Lights (Quasar MC)", mod id stays `fairylights`.
 
 ## Changes
+- **Port 26.3 → 26.4 (2026-12-12, branch `quasar/26.4`):** NeoForge 26.4.0.21-beta, NeoForm 26.4-1.
+  - Block sounds are sound sets (`BlockSoundSets.LANTERN`, `state.getSounds(level).placeSound()`).
+  - Renderers, block entity renderers and the item tint source register through `RegisterEvent` on the client
+    registries (`ClientRegistries.ENTITY_RENDERER` / `BLOCK_ENTITY_RENDERER` / `ITEM_TINT_SOURCE_TYPE`).
+  - Glow layer uses vanilla `RenderTypes.entityTranslucentEmissive` (entity pipelines are per-OIT-stage providers now).
+  - `Mth.clamp` → `Math.clamp`; dye colours via `CommonColors.TEXTURE_TINT_COLORS.pick`; `getUpdateTag(HolderGetter.Provider)`.
 - **Port 26.1.2 → 26.3 (compiles 2026-12-07):**
   - `FLBufferSource` replaces vanilla `MultiBufferSource` (removed in 26.2); `RenderConstants.submit` hands each
     `submitCustomGeometry` consumer to the renderers. Connection sprite UVs via `AtlasManager.get(SpriteId).wrap(...)`.

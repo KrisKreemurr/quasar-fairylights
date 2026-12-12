@@ -49,7 +49,7 @@ public class MeteorLightModel extends LightModel<MeteorLightBehavior> {
     }
 
     private float computeBrightness(final float t) {
-        return Mth.clamp(t - this.stage > 0.0F ? 1.0F - Math.abs(t - this.stage) * 4.0F : 1.0F - Math.abs(t - this.stage), 0.0F, 1.0F);
+        return Math.clamp(t - this.stage > 0.0F ? 1.0F - Math.abs(t - this.stage) * 4.0F : 1.0F - Math.abs(t - this.stage), 0.0F, 1.0F);
     }
 
     @Override

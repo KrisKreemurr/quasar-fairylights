@@ -29,11 +29,18 @@ public final class FairyLightsClient {
     private FairyLightsClient() {
     }
 
+    // 26.4: (block) entity renderers are client registries keyed by the (block) entity type's id
     @SubscribeEvent
-    public static void onRegisterRenderers(final EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(FairyLightBlockEntities.FASTENER, NeoForgeFastenerBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(FairyLightBlockEntities.LIGHT, LightBlockEntityRenderer::new);
-        event.registerEntityRenderer(FairyLightEntities.FASTENER, FenceFastenerRenderer::new);
+    public static void onRegisterRenderers(final net.neoforged.neoforge.registries.RegisterEvent event) {
+        event.register(net.minecraft.client.core.registries.ClientRegistries.BLOCK_ENTITY_RENDERER, helper -> {
+            helper.register(net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(FairyLightBlockEntities.FASTENER),
+                    (net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider) NeoForgeFastenerBlockEntityRenderer::new);
+            helper.register(net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(FairyLightBlockEntities.LIGHT),
+                    (net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider) LightBlockEntityRenderer::new);
+        });
+        event.register(net.minecraft.client.core.registries.ClientRegistries.ENTITY_RENDERER, helper ->
+                helper.register(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(FairyLightEntities.FASTENER),
+                        (net.minecraft.client.renderer.entity.EntityRendererProvider<de.lucalabs.fairylights.main.entity.FenceFastenerEntity>) FenceFastenerRenderer::new));
     }
 
     @SubscribeEvent
@@ -74,9 +81,10 @@ public final class FairyLightsClient {
         NeoForgeModelLoader.register(event);
     }
 
+    // 26.4: item tint source types are a client registry
     @SubscribeEvent
-    public static void onRegisterItemTintSources(final RegisterColorHandlersEvent.ItemTintSources event) {
-        event.register(StackTint.ID, StackTint.CODEC);
+    public static void onRegisterItemTintSources(final net.neoforged.neoforge.registries.RegisterEvent event) {
+        event.register(net.minecraft.client.core.registries.ClientRegistries.ITEM_TINT_SOURCE_TYPE, StackTint.ID, () -> StackTint.CODEC);
     }
 
     // Quasar MC: highlights are gizmos now (no MultiBufferSource on 26.3); queue them each frame.

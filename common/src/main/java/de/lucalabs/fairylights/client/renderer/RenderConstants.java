@@ -3,7 +3,7 @@ package de.lucalabs.fairylights.client.renderer;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -14,7 +14,7 @@ import java.util.function.BiConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.ARGB;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -34,24 +34,12 @@ public class RenderConstants {
 
     public static final RenderType SOLID = RenderTypes.entityCutout(TextureAtlas.LOCATION_BLOCKS);
 
-    private static final RenderPipeline GLOW_PIPELINE = RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
-            .withLocation(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "pipeline/glow"))
-            .withBindGroupLayout(BindGroupLayouts.SAMPLER1) // Quasar MC: 26.3 samplers are bind groups
-            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, true, -1.0F, -1.0F))
-            .build();
-
-    public static final RenderType TRANSLUCENT = glowType("fairylights_glow", GLOW_PIPELINE);
+    // 26.4: entity pipelines are built from per-OIT-stage providers now; vanilla's emissive translucent entity type is
+    // the same look (translucent blend, lightmap + overlay, blocks atlas) without a hand-built pipeline.
+    public static final RenderType TRANSLUCENT = RenderTypes.entityTranslucentEmissive(TextureAtlas.LOCATION_BLOCKS);
 
     private static final List<RenderType> LAYERS = List.of(SOLID, TRANSLUCENT);
 
-    private static RenderType glowType(final String name, final RenderPipeline pipeline) {
-        return RenderType.create(name, RenderSetup.builder(pipeline)
-                .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS)
-                .useLightmap()
-                .useOverlay()
-                .createRenderSetup());
-    }
 
     public static VertexConsumer solid(final FLBufferSource source) {
         return buffer(source, SOLID);

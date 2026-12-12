@@ -72,7 +72,7 @@ public final class DyeableItem {
         if (color == DyeColor.GRAY) {
             return 0x606060;
         }
-        return color.getTextureDiffuseColor() & 0xFFFFFF;
+        return net.minecraft.util.CommonColors.TEXTURE_TINT_COLORS.pick(color) & 0xFFFFFF;
     }
 
     public static Optional<DyeColor> getDyeColor(final ItemStack stack) {

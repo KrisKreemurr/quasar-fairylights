@@ -29,7 +29,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -122,13 +121,14 @@ public abstract class ConnectionItem extends Item {
         if (world.setBlock(pos, state, 3)) {
             state.getBlock().setPlacedBy(world, pos, state, user, stack);
 //            final BlockSoundGroup sound = state.getBlock().getSoundType(state, world, pos, user);
-            final SoundType sound = state.getSoundType(); // TODO verify that this does the same as the line above
-            world.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-                    sound.getPlaceSound(),
+            // 26.4: block sounds are data-driven sound sets
+            final net.minecraft.world.level.block.sounds.BlockSoundSet sound = state.getSounds(world);
+            sound.placeSound().ifPresent(place -> world.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                    place.value(),
                     SoundSource.BLOCKS,
-                    (sound.getVolume() + 1) / 2,
-                    sound.getPitch() * 0.8F
-            );
+                    (sound.volume() + 1) / 2,
+                    sound.pitch() * 0.8F
+            ));
             final BlockEntity entity = world.getBlockEntity(pos);
             if (entity != null) {
                 Services.COMPONENTS.maybeGet(entity, Services.KEYS.FASTENER())

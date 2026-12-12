@@ -240,7 +240,7 @@ public abstract class Connection implements NbtSerializable {
         if (this.slack <= 0 && amount < 0 || this.slack >= MAX_SLACK && amount > 0) {
             return true;
         }
-        this.slack = Mth.clamp(this.slack + amount, 0, MAX_SLACK);
+        this.slack = Math.clamp(this.slack + amount, 0, MAX_SLACK);
         if (this.slack < 1e-2F) {
             this.slack = 0;
         }
